@@ -1,0 +1,12 @@
+const router = require('express').Router();
+const { auth } = require('../middleware/auth');
+const c = require('../controllers/ticketController');
+router.get('/', auth, c.listTickets);
+router.get('/stats', auth, c.getTicketStats);
+router.get('/:id', auth, c.getTicket);
+router.post('/', auth, c.createTicket);
+router.put('/:id', auth, c.updateTicket);
+router.post('/:id/reply', auth, c.replyToTicket);
+router.patch('/:id/close', auth, c.closeTicket);
+router.get('/:id/ai-suggestion', auth, c.getAISuggestion);
+module.exports = router;

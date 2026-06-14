@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const { auth, requireAdmin } = require('../middleware/auth');
+const c = require('../controllers/authController');
+router.post('/login', c.login);
+router.get('/profile', auth, c.getProfile);
+router.put('/profile', auth, c.updateProfile);
+router.put('/password', auth, c.changePassword);
+router.get('/users', auth, requireAdmin, c.listUsers);
+router.post('/users', auth, requireAdmin, c.createUser);
+router.patch('/users/:id/toggle', auth, requireAdmin, c.toggleUser);
+module.exports = router;

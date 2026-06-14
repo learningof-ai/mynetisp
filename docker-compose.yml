@@ -1,0 +1,55 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: isp_billing
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: isp_secure_password_2024
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: isp_billing
+      DB_USER: postgres
+      DB_PASSWORD: isp_secure_password_2024
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: change_this_to_a_very_long_random_secret_key
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      SMS_API_TOKEN: ${SMS_API_TOKEN}
+      SMS_SID: ${SMS_SID}
+      FRONTEND_URL: http://localhost:3000
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend/logs:/app/logs
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
